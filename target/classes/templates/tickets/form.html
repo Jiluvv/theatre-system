@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Бронирование билета - Театр</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .hall-layout {
+            margin: 30px 0;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+        .stage {
+            text-align: center;
+            padding: 15px;
+            background: #667eea;
+            color: white;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        .seats-grid {
+            display: grid;
+            gap: 5px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        .seat {
+            width: 40px;
+            height: 40px;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+        .seat.available {
+            background: #28a745;
+            color: white;
+            border-color: #28a745;
+        }
+        .seat.available:hover {
+            background: #218838;
+            transform: scale(1.1);
+        }
+        .seat.occupied {
+            background: #dc3545;
+            color: white;
+            border-color: #dc3545;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        .seat.selected {
+            background: #ffc107;
+            border-color: #ffc107;
+            color: #333;
+            font-weight: bold;
+        }
+        .row-label {
+            display: flex;
+            align-items: center;
+            margin-right: 10px;
+            font-weight: bold;
+            min-width: 30px;
+        }
+        .seat-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 5px 0;
+        }
+        .legend {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .legend-seat {
+            width: 30px;
+            height: 30px;
+            border: 2px solid;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <h1 class="logo"><a th:href="@{/}">🎭 Театр</a></h1>
+                <ul class="nav-menu">
+                    <li><a th:href="@{/}">Главная</a></li>
+                    <li><a th:href="@{/plays}">Спектакли</a></li>
+                    <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/actors}">Актеры</a></li>
+                    <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/halls}">Залы</a></li>
+                    <li><a th:href="@{/schedules/upcoming}">Расписание</a></li>
+                    <li sec:authorize="isAuthenticated()"><a th:href="@{/tickets}">Мои билеты</a></li>
+                    <li sec:authorize="!isAuthenticated()"><a th:href="@{/login}">Вход</a></li>
+                    <li sec:authorize="isAuthenticated()">
+                        <span sec:authentication="name"></span>
+                        <form th:action="@{/logout}" method="post" style="display: inline; margin-left: 10px;">
+                            <button type="submit" class="btn-link">Выход</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+    
+    <main class="container">
+        <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+        
+        <div class="page-header">
+            <h1>Бронирование билета</h1>
+            <a th:href="@{'/schedules/' + ${schedule.id}}" class="btn btn-secondary">Назад</a>
+        </div>
+        
+        <div class="schedule-info">
+            <h2 th:text="${schedule.play.title}"></h2>
+            <p><strong>Автор:</strong> <span th:text="${schedule.play.author}"></span></p>
+            <p><strong>Зал:</strong> <span th:text="${schedule.hall.name}"></span></p>
+            <p><strong>Дата и время:</strong> 
+                <span th:text="${#temporals.format(schedule.showTime, 'dd.MM.yyyy HH:mm')}"></span>
+            </p>
+            <p><strong>Цена:</strong> <span th:text="${schedule.price}"></span> ₽</p>
+            <p><strong>Свободных мест:</strong> 
+                <span th:text="${schedule.availableSeats}"></span> / 
+                <span th:text="${schedule.hall.totalSeats}"></span>
+            </p>
+        </div>
+        
+        <div class="hall-layout">
+            <div class="stage">СЦЕНА</div>
+            
+            <div class="seats-grid">
+                <div th:each="row, rowStat : ${#numbers.sequence(1, rows)}" class="seat-row">
+                    <div class="row-label" th:text="${row}"></div>
+                    <div th:each="seat, seatStat : ${#numbers.sequence(1, seatsPerRow)}"
+                         th:data-seat="${(row - 1) * seatsPerRow + seat}"
+                         th:data-occupied="${occupiedSeats.contains((row - 1) * seatsPerRow + seat)}"
+                         th:classappend="${occupiedSeats.contains((row - 1) * seatsPerRow + seat) ? 'occupied' : 'available'}"
+                         class="seat seat-clickable"
+                         th:text="${seat}">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-seat" style="background: #28a745; border-color: #28a745;"></div>
+                    <span>Свободно</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-seat" style="background: #dc3545; border-color: #dc3545; opacity: 0.6;"></div>
+                    <span>Занято</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-seat" style="background: #ffc107; border-color: #ffc107;"></div>
+                    <span>Выбрано</span>
+                </div>
+            </div>
+        </div>
+        
+        <form th:action="@{'/tickets/schedule/' + ${schedule.id}}" method="post" class="form" id="ticketForm">
+            <input type="hidden" name="seatNumber" id="selectedSeat" required>
+            
+            <div class="form-group">
+                <label>Выбранное место: <span id="selectedSeatDisplay">Не выбрано</span></label>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="submitBtn" disabled>Забронировать</button>
+                <a th:href="@{'/schedules/' + ${schedule.id}}" class="btn btn-secondary">Отмена</a>
+            </div>
+        </form>
+    </main>
+    
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Театр - Система управления. Все права защищены.</p>
+        </div>
+    </footer>
+    
+    <script th:inline="javascript">
+        let selectedSeat = null;
+        const occupiedSeats = /*[[${occupiedSeats}]]*/ [];
+        
+        // Инициализация обработчиков событий после загрузки страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            const seats = document.querySelectorAll('.seat-clickable');
+            seats.forEach(function(seat) {
+                seat.addEventListener('click', function() {
+                    const isOccupied = this.getAttribute('data-occupied') === 'true';
+                    if (!isOccupied) {
+                        selectSeat(this);
+                    }
+                });
+            });
+        });
+        
+        function selectSeat(element) {
+            const seatNumber = parseInt(element.getAttribute('data-seat'));
+            
+            // Проверяем, не занято ли место
+            if (occupiedSeats.includes(seatNumber)) {
+                return;
+            }
+            
+            // Убираем выделение с предыдущего места
+            if (selectedSeat) {
+                selectedSeat.classList.remove('selected');
+                selectedSeat.classList.add('available');
+            }
+            
+            // Выделяем новое место
+            selectedSeat = element;
+            element.classList.remove('available');
+            element.classList.add('selected');
+            
+            // Устанавливаем значение в форму
+            document.getElementById('selectedSeat').value = seatNumber;
+            document.getElementById('selectedSeatDisplay').textContent = 'Место ' + seatNumber;
+            document.getElementById('submitBtn').disabled = false;
+        }
+    </script>
+</body>
+</html>

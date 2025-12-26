@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Спектакли - Театр</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/nav :: navbar}"></div>
+    
+    <main class="container">
+        <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+        
+        <div class="page-header">
+            <h1>Спектакли</h1>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/plays/new}" class="btn btn-primary">Добавить спектакль</a>
+        </div>
+        
+        <form th:action="@{/plays}" method="get" class="search-form">
+            <input type="text" name="search" placeholder="Поиск по названию или автору..." 
+                   th:value="${search != null ? search : ''}">
+            <button type="submit" class="btn btn-secondary">Поиск</button>
+            <a th:href="@{/plays}" class="btn btn-link">Сбросить</a>
+        </form>
+        
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Название</th>
+                        <th>Автор</th>
+                        <th>Жанр</th>
+                        <th>Продолжительность</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="play : ${plays}">
+                        <td th:text="${play.id}"></td>
+                        <td><a th:href="@{'/plays/' + ${play.id}}" th:text="${play.title}"></a></td>
+                        <td th:text="${play.author}"></td>
+                        <td th:text="${play.genre}"></td>
+                        <td th:text="${play.duration + ' мин.'}"></td>
+                        <td class="actions">
+                            <a th:href="@{'/plays/' + ${play.id}}" class="btn btn-sm btn-info">Просмотр</a>
+                            <a sec:authorize="hasRole('ADMIN')" th:href="@{'/plays/' + ${play.id} + '/edit'}" class="btn btn-sm btn-warning">Редактировать</a>
+                            <form sec:authorize="hasRole('ADMIN')" th:action="@{'/plays/' + ${play.id} + '/delete'}" method="post" style="display: inline;">
+                                <button type="submit" class="btn btn-sm btn-danger" 
+                                        onclick="return confirm('Вы уверены, что хотите удалить этот спектакль?')">Удалить</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${plays.isEmpty()}">
+                        <td colspan="6" class="text-center">Спектакли не найдены</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+    
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Театр - Система управления. Все права защищены.</p>
+        </div>
+    </footer>
+</body>
+</html>
+

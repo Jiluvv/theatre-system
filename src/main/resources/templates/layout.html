@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title != null ? title + ' - Театр' : 'Театр - Система управления'}">Театр</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <h1 class="logo"><a th:href="@{/}">🎭 Театр</a></h1>
+                <ul class="nav-menu">
+                    <li><a th:href="@{/}">Главная</a></li>
+                    <li><a th:href="@{/plays}">Спектакли</a></li>
+                    <li><a th:href="@{/actors}">Актеры</a></li>
+                    <li><a th:href="@{/schedules/upcoming}">Расписание</a></li>
+                    <li><a th:href="@{/tickets}">Билеты</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+    
+    <main class="container">
+        <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+        
+        <div th:replace="${content}"></div>
+    </main>
+    
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Театр - Система управления. Все права защищены.</p>
+        </div>
+    </footer>
+</body>
+</html>
+
+
+
+

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Об авторе - Театр</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/nav :: navbar}"></div>
+    
+    <main class="container">
+        <div class="page-header">
+            <h1>Об авторе</h1>
+        </div>
+        
+        <div class="detail-card">
+            <div class="detail-row">
+                <strong>ФИО:</strong>
+                <span>Абакирова Жибек Медетбековна</span>
+            </div>
+            
+            <div class="detail-row">
+                <strong>Группа/Учебное заведение:</strong>
+                <span>ИД23-2 Финуниверситет</span>
+            </div>
+            
+            <div class="detail-row">
+                <strong>Контактные данные:</strong>
+                <div>
+                    <p>Email: abakirovazhm@mail.ru</p>
+                    <p>Телефон: +79859365079</p>
+                </div>
+            </div>
+            
+            <div class="detail-row">
+                <strong>Опыт работы с технологиями:</strong>
+                <div>
+                    <p>В данном проекте использованы следующие технологии:</p>
+                    <ul>
+                        <li><strong>Java Spring Boot</strong> - опыт разработки веб-приложений с использованием Spring Framework, Spring Security для аутентификации и авторизации, Spring Data JPA для работы с базой данных</li>
+                        <li><strong>Thymeleaf</strong> - опыт создания шаблонов для динамической генерации HTML-страниц</li>
+                        <li><strong>Hibernate/JPA</strong> - опыт работы с объектно-реляционным отображением и управлением транзакциями</li>
+                        <li><strong>PostgreSQL</strong> - опыт проектирования и работы с реляционными базами данных</li>
+                        <li><strong>Maven</strong> - опыт управления зависимостями и сборки проекта</li>
+                        <li><strong>HTML/CSS</strong> - опыт создания пользовательского интерфейса</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="detail-row">
+                <strong>Дата начала работы над проектом:</strong>
+                <span>01.11.2025</span>
+            </div>
+            
+            <div class="detail-row">
+                <strong>Дата завершения работы над проектом:</strong>
+                <span>20.12.2025</span>
+            </div>
+        </div>
+        
+        <div style="margin-top: 20px;">
+            <a th:href="@{/}" class="btn btn-secondary">Вернуться на главную</a>
+        </div>
+    </main>
+    
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Театр - Система управления. Все права защищены.</p>
+        </div>
+    </footer>
+</body>
+</html>
+

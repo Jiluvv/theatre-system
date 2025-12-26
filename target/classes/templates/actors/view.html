@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${actor.fullName}">Актер</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <h1 class="logo"><a th:href="@{/}">🎭 Театр</a></h1>
+                <ul class="nav-menu">
+                    <li><a th:href="@{/}">Главная</a></li>
+                    <li><a th:href="@{/plays}">Спектакли</a></li>
+                    <li><a th:href="@{/actors}">Актеры</a></li>
+                    <li><a th:href="@{/schedules/upcoming}">Расписание</a></li>
+                    <li><a th:href="@{/tickets}">Билеты</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+    
+    <main class="container">
+        <div class="page-header">
+            <h1 th:text="${actor.fullName}">Актер</h1>
+            <div>
+                <a th:href="@{'/actors/' + ${actor.id} + '/edit'}" class="btn btn-warning">Редактировать</a>
+                <a th:href="@{/actors}" class="btn btn-secondary">Назад</a>
+            </div>
+        </div>
+        
+        <div class="detail-card">
+            <div class="detail-row" th:if="${actor.birthDate != null}">
+                <strong>Дата рождения:</strong>
+                <span th:text="${#temporals.format(actor.birthDate, 'dd.MM.yyyy')}"></span>
+            </div>
+            <div class="detail-row" th:if="${actor.email != null}">
+                <strong>Email:</strong>
+                <span th:text="${actor.email}"></span>
+            </div>
+            <div class="detail-row" th:if="${actor.phone != null}">
+                <strong>Телефон:</strong>
+                <span th:text="${actor.phone}"></span>
+            </div>
+            <div class="detail-row" th:if="${actor.biography != null and !actor.biography.isEmpty()}">
+                <strong>Биография:</strong>
+                <p th:text="${actor.biography}"></p>
+            </div>
+            
+            <div class="detail-section" th:if="${actor.plays != null and !actor.plays.isEmpty()}">
+                <h3>Спектакли</h3>
+                <ul>
+                    <li th:each="play : ${actor.plays}">
+                        <a th:href="@{'/plays/' + ${play.id}}" th:text="${play.title}"></a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </main>
+    
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Театр - Система управления. Все права защищены.</p>
+        </div>
+    </footer>
+</body>
+</html>
+
+
+
+

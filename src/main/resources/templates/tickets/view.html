@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Билет - Театр</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <h1 class="logo"><a th:href="@{/}">🎭 Театр</a></h1>
+                <ul class="nav-menu">
+                    <li><a th:href="@{/}">Главная</a></li>
+                    <li><a th:href="@{/plays}">Спектакли</a></li>
+                    <li><a th:href="@{/actors}">Актеры</a></li>
+                    <li><a th:href="@{/schedules/upcoming}">Расписание</a></li>
+                    <li><a th:href="@{/tickets}">Билеты</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+    
+    <main class="container">
+        <div class="page-header">
+            <h1>Билет #<span th:text="${ticket.id}"></span></h1>
+            <div>
+                <form th:if="${ticket.status.name() != 'CANCELLED'}" 
+                      th:action="@{'/tickets/' + ${ticket.id} + '/cancel'}" 
+                      method="post" style="display: inline;">
+                    <button type="submit" class="btn btn-danger" 
+                            onclick="return confirm('Вы уверены, что хотите отменить этот билет?')">Отменить билет</button>
+                </form>
+                <a th:href="@{/tickets}" class="btn btn-secondary">Назад</a>
+            </div>
+        </div>
+        
+        <div class="detail-card">
+            <div class="detail-row">
+                <strong>Спектакль:</strong>
+                <a th:href="@{'/plays/' + ${ticket.schedule.play.id}}" th:text="${ticket.schedule.play.title}"></a>
+            </div>
+            <div class="detail-row">
+                <strong>Зал:</strong>
+                <span th:text="${ticket.schedule.hall.name}"></span>
+            </div>
+            <div class="detail-row">
+                <strong>Дата и время:</strong>
+                <span th:text="${#temporals.format(ticket.schedule.showTime, 'dd.MM.yyyy HH:mm')}"></span>
+            </div>
+            <div class="detail-row">
+                <strong>Покупатель:</strong>
+                <span th:text="${ticket.buyerName}"></span>
+            </div>
+            <div class="detail-row">
+                <strong>Телефон:</strong>
+                <span th:text="${ticket.buyerPhone}"></span>
+            </div>
+            <div class="detail-row" th:if="${ticket.buyerEmail != null}">
+                <strong>Email:</strong>
+                <span th:text="${ticket.buyerEmail}"></span>
+            </div>
+            <div class="detail-row">
+                <strong>Место:</strong>
+                <span th:text="${ticket.seatNumber}"></span>
+            </div>
+            <div class="detail-row">
+                <strong>Цена:</strong>
+                <span th:text="${ticket.schedule.price + ' ₽'}"></span>
+            </div>
+            <div class="detail-row">
+                <strong>Статус:</strong>
+                <span th:if="${ticket.status.name() == 'RESERVED'}" class="badge badge-warning">Забронирован</span>
+                <span th:if="${ticket.status.name() == 'PAID'}" class="badge badge-success">Оплачен</span>
+                <span th:if="${ticket.status.name() == 'CANCELLED'}" class="badge badge-danger">Отменен</span>
+            </div>
+            <div class="detail-row">
+                <strong>Дата покупки:</strong>
+                <span th:text="${#temporals.format(ticket.purchaseTime, 'dd.MM.yyyy HH:mm')}"></span>
+            </div>
+        </div>
+    </main>
+    
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Театр - Система управления. Все права защищены.</p>
+        </div>
+    </footer>
+</body>
+</html>
+
+
+
+

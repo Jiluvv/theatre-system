@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${hall.name}">Зал</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <h1 class="logo"><a th:href="@{/}">🎭 Театр</a></h1>
+                <ul class="nav-menu">
+                    <li><a th:href="@{/}">Главная</a></li>
+                    <li><a th:href="@{/plays}">Спектакли</a></li>
+                    <li><a th:href="@{/actors}">Актеры</a></li>
+                    <li><a th:href="@{/schedules/upcoming}">Расписание</a></li>
+                    <li><a th:href="@{/tickets}">Билеты</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+    
+    <main class="container">
+        <div class="page-header">
+            <h1 th:text="${hall.name}">Зал</h1>
+            <div>
+                <a th:href="@{'/halls/' + ${hall.id} + '/edit'}" class="btn btn-warning">Редактировать</a>
+                <a th:href="@{/halls}" class="btn btn-secondary">Назад</a>
+            </div>
+        </div>
+        
+        <div class="detail-card">
+            <div class="detail-row">
+                <strong>Название:</strong>
+                <span th:text="${hall.name}"></span>
+            </div>
+            <div class="detail-row">
+                <strong>Количество мест:</strong>
+                <span th:text="${hall.totalSeats}"></span>
+            </div>
+            <div class="detail-row" th:if="${hall.description != null and !hall.description.isEmpty()}">
+                <strong>Описание:</strong>
+                <p th:text="${hall.description}"></p>
+            </div>
+        </div>
+    </main>
+    
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Театр - Система управления. Все права защищены.</p>
+        </div>
+    </footer>
+</body>
+</html>
+
+
+
+

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Залы - Театр</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <h1 class="logo"><a th:href="@{/}">🎭 Театр</a></h1>
+                <ul class="nav-menu">
+                    <li><a th:href="@{/}">Главная</a></li>
+                    <li><a th:href="@{/plays}">Спектакли</a></li>
+                    <li><a th:href="@{/actors}">Актеры</a></li>
+                    <li><a th:href="@{/schedules/upcoming}">Расписание</a></li>
+                    <li><a th:href="@{/tickets}">Билеты</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+    
+    <main class="container">
+        <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+        
+        <div class="page-header">
+            <h1>Залы</h1>
+            <a th:href="@{/halls/new}" class="btn btn-primary">Добавить зал</a>
+        </div>
+        
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Название</th>
+                        <th>Количество мест</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="hall : ${halls}">
+                        <td th:text="${hall.id}"></td>
+                        <td><a th:href="@{'/halls/' + ${hall.id}}" th:text="${hall.name}"></a></td>
+                        <td th:text="${hall.totalSeats}"></td>
+                        <td class="actions">
+                            <a th:href="@{'/halls/' + ${hall.id}}" class="btn btn-sm btn-info">Просмотр</a>
+                            <a th:href="@{'/halls/' + ${hall.id} + '/edit'}" class="btn btn-sm btn-warning">Редактировать</a>
+                            <form th:action="@{'/halls/' + ${hall.id} + '/delete'}" method="post" style="display: inline;">
+                                <button type="submit" class="btn btn-sm btn-danger" 
+                                        onclick="return confirm('Вы уверены, что хотите удалить этот зал?')">Удалить</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${halls.isEmpty()}">
+                        <td colspan="4" class="text-center">Залы не найдены</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+    
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Театр - Система управления. Все права защищены.</p>
+        </div>
+    </footer>
+</body>
+</html>
+
+
+
+
